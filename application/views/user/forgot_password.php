@@ -41,11 +41,11 @@
     <form>
         <div class="form-group">
             <label for="username"><?= lang('username') ?></label>
-            <input type="text" id="username" placeholder="<?= lang('enter_username_here') ?>" class="form-control"/>
+            <input type="text" id="username" autocomplete="username" placeholder="<?= lang('enter_username_here') ?>" class="form-control"/>
         </div>
         <div class="form-group">
             <label for="email"><?= lang('email') ?></label>
-            <input type="text" id="email" placeholder="<?= lang('enter_email_here') ?>" class="form-control"/>
+            <input type="email" id="email" autocomplete="email" placeholder="<?= lang('enter_email_here') ?>" class="form-control"/>
         </div>
 
         <br>

@@ -68,17 +68,17 @@
 
             <div class="form-group">
                 <label for="username" class="control-label">Username</label>
-                <input type="text" id="username" class="form-control"/>
+                <input type="text" id="username" autocomplete="username" class="form-control"/>
             </div>
 
             <div class="form-group">
                 <label for="password" class="control-label">Password</label>
-                <input type="password" id="password" class="form-control"/>
+                <input type="password" id="password" autocomplete="new-password" class="form-control"/>
             </div>
 
             <div class="form-group">
                 <label for="retype-password" class="control-label">Retype Password</label>
-                <input type="password" id="retype-password" class="form-control"/>
+                <input type="password" id="retype-password" autocomplete="new-password" class="form-control"/>
             </div>
         </div>
 

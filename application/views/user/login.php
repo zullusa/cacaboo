@@ -47,13 +47,15 @@
     <form id="login-form">
         <div class="form-group">
             <label for="username"><?= lang('username') ?></label>
-            <input type="text" id="username"
+            <input type="text" id="username" name="username"
+                   autocomplete="username"
                    placeholder="<?= lang('enter_username_here') ?>"
                    class="form-control"/>
         </div>
         <div class="form-group">
             <label for="password"><?= lang('password') ?></label>
-            <input type="password" id="password"
+            <input type="password" id="password" name="password"
+                   autocomplete="current-password"
                    placeholder="<?= lang('enter_password_here') ?>"
                    class="form-control"/>
         </div>
