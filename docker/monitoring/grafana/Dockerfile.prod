@@ -1,0 +1,16 @@
+# syntax=docker/dockerfile:1
+# Grafana with provisioning files and dashboard JSON baked in, so the server
+# needs no repository checkout. Dashboards live under /etc/grafana/dashboards
+# (the provisioning provider points there); the writable state stays in the
+# grafana-data volume.
+#
+# Build from the repository root:
+#   docker build -f docker/monitoring/grafana/Dockerfile.prod \
+#       -t cacaboo_grafana:<tag> .
+
+ARG BASE_IMAGE=grafana/grafana:11.2.0
+
+FROM ${BASE_IMAGE}
+
+COPY docker/monitoring/grafana/provisioning /etc/grafana/provisioning
+COPY docker/monitoring/grafana/dashboards /etc/grafana/dashboards

@@ -17,6 +17,22 @@ window.App = (function () {
     function onAjaxError(event, jqXHR, textStatus, errorThrown) {
         console.error('Unexpected HTTP Error: ', jqXHR, textStatus, errorThrown);
 
+        // A failed CSRF check is answered with HTTP 403 and an HTML error page.
+        // That is not a connection problem, and reloading the page is the only way
+        // out of it, so report it as such instead of dumping the error page.
+        if (jqXHR.status === 403 && App.Utils.Message) {
+            App.Utils.Message.show(lang('error'), lang('session_token_expired'), [
+                {
+                    text: lang('reload'),
+                    className: 'btn btn-primary',
+                    click: function () {
+                        window.location.reload();
+                    },
+                },
+            ]);
+            return;
+        }
+
         let response;
 
         try {

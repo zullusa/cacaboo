@@ -418,8 +418,16 @@ $config['cookie_samesite'] = 'Lax'; // CSRF protection for cookies
 */
 $config['csrf_protection'] = true;
 $config['csrf_token_name'] = 'csrf_token';
-$config['csrf_cookie_name'] = 'csrf_cookie';
-$config['csrf_expire'] = 7200;
+// The cookie name is application specific: the deployment is reachable under more
+// than one host name and a cookie belongs to the host (not to the port), so a
+// generic name can be overwritten by anything else served on the same host.
+$config['csrf_cookie_name'] = 'ea_csrf';
+// The CSRF hash travels in this cookie — it is not kept in the session — so its
+// lifetime has to cover a working day. With a short lifetime an open tab fails
+// with HTTP 403 as soon as the cookie expires, and every later request from that
+// page keeps failing: the page still posts the hash it was rendered with, while
+// the server has already seeded a new one.
+$config['csrf_expire'] = 604800; // 1 week, matches sess_expiration
 $config['csrf_exclude_uris'] = ['api/v1/.*', 'booking/.*', 'booking_cancellation/.*', 'booking_confirmation/.*'];
 
 /*

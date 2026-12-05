@@ -90,7 +90,7 @@ class Booking extends EA_Controller
     private function verify_csrf_token(): void
     {
         $csrf_token = request('csrf_token') ?? $this->input->get_request_header('X-CSRF');
-        $csrf_cookie = $this->input->cookie('csrf_cookie');
+        $csrf_cookie = $this->input->cookie($this->config->item('csrf_cookie_name'));
 
         if (empty($csrf_token) || empty($csrf_cookie) || !hash_equals($csrf_cookie, $csrf_token)) {
             log_message('error', 'Invalid CSRF token in booking request from IP: ' . $this->input->ip_address());

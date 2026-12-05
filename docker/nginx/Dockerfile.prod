@@ -1,0 +1,22 @@
+# syntax=docker/dockerfile:1
+# Production nginx image: the site configuration and a copy of the application
+# tree (static assets + PHP files, exactly as baked into the php-fpm image)
+# live inside the image, so no source directory is mounted on the server.
+#
+# Build after cacaboo_php-fpm, from the repository root:
+#   docker build -f docker/nginx/Dockerfile.prod \
+#       --build-arg APP_IMAGE=cacaboo_php-fpm:<tag> \
+#       -t cacaboo_nginx:<tag> .
+
+ARG BASE_IMAGE=nginx:1.23.3-alpine
+ARG APP_IMAGE=cacaboo_php-fpm:latest
+
+# The application files are taken from the php-fpm image, which guarantees that
+# both containers always serve the exact same build.
+FROM ${APP_IMAGE} AS app
+
+FROM ${BASE_IMAGE}
+
+COPY docker/nginx/nginx.conf /etc/nginx/conf.d/default.conf
+
+COPY --from=app /var/www/html /var/www/html

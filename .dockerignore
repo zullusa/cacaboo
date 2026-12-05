@@ -1,6 +1,88 @@
-.env
-__pycache__/
+# Build-context hygiene for the production images (docker/php-fpm/Dockerfile.prod
+# copies the whole context into /var/www/html).
+#
+# Two goals: keep secrets and host data out of the images, and keep the context
+# small. Build outputs (vendor/, node_modules/, assets/vendor, *.min.js, *.css)
+# are excluded because the image build stages regenerate them.
+#
+# Deliberately no "!" whitelist patterns here: negations force BuildKit to walk
+# every path of the context (it then trips over the root-owned MySQL data
+# directory below docker/mysql). The empty state directories are created by the
+# Dockerfile instead.
+
+# Version control and tooling
+.git
+.git/**
+.github
+.github/**
+.idea
+.idea/**
+.run
+.run/**
+.vscode
+.vscode/**
+node_modules
+**/node_modules
+npm-debug.log
+test-results
+test-results/**
+playwright-report
+playwright-report/**
+docs
+docs/**
+tests
+tests/**
+*.zip
+*.log
+.DS_Store
+metafile
+__pycache__
+**/__pycache__
 *.pyc
-.git/
-.idea/
-venv/
+venv
+venv/**
+
+# Local configuration and secrets — never bake into an image
+.env
+.env.*
+config.php
+
+# Host-side data (bind-mounted at runtime, must not end up in an image)
+docker/mysql
+docker/mysql/**
+docker/baikal
+docker/baikal/**
+docker/openldap
+docker/openldap/**
+docker/sms
+docker/sms/**
+docker/keenetic-mock
+docker/keenetic-mock/**
+storage/logs
+storage/logs/**
+storage/cache
+storage/cache/**
+storage/sessions
+storage/sessions/**
+storage/uploads
+storage/uploads/**
+storage/backups
+storage/backups/**
+
+# PHP/Composer dependencies (installed in a dedicated build stage)
+vendor
+vendor/**
+
+# Compiled front-end assets (rebuilt by the assets build stage)
+assets/vendor
+assets/vendor/**
+assets/js/**/*.min.js
+assets/css/**/*.css
+
+# Build files themselves are not needed inside the image
+.dockerignore
+**/Dockerfile
+**/Dockerfile.prod
+docker-compose.yml
+docker-compose.local.yaml
+docker-compose.prod.yml

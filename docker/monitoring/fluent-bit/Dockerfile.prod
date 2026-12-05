@@ -1,0 +1,13 @@
+# syntax=docker/dockerfile:1
+# Fluent Bit with its pipeline configuration baked in.
+# Build from the repository root:
+#   docker build -f docker/monitoring/fluent-bit/Dockerfile.prod \
+#       -t cacaboo_fluent-bit:<tag> .
+
+ARG BASE_IMAGE=fluent/fluent-bit:3.1
+
+FROM ${BASE_IMAGE}
+
+COPY docker/monitoring/fluent-bit/fluent-bit.conf /fluent-bit/etc/fluent-bit.conf
+COPY docker/monitoring/fluent-bit/parsers.conf /fluent-bit/etc/parsers.conf
+COPY docker/monitoring/fluent-bit/set_service.lua /fluent-bit/etc/set_service.lua

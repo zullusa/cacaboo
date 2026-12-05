@@ -1,0 +1,11 @@
+# syntax=docker/dockerfile:1
+# VictoriaMetrics with its scrape configuration baked in.
+# Build from the repository root:
+#   docker build -f docker/monitoring/victoriametrics/Dockerfile.prod \
+#       -t cacaboo_victoriametrics:<tag> .
+
+ARG BASE_IMAGE=victoriametrics/victoria-metrics:latest
+
+FROM ${BASE_IMAGE}
+
+COPY docker/monitoring/victoriametrics/prometheus.yml /etc/victoriametrics/prometheus.yml

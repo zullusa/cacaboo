@@ -239,6 +239,7 @@ $lang['end_date_time'] = 'End Date / Time';
 $lang['licensed_under'] = 'Licensed Under';
 $lang['unexpected_issues_occurred'] = 'Unexpected issues occurred.';
 $lang['service_communication_error'] = 'A server communication error occurred, please try again.';
+$lang['session_token_expired'] = 'The security token of this page has expired. Reload the page to continue working.';
 $lang['no_privileges_edit_appointments'] = 'You do not have the required privileges to edit appointments.';
 $lang['unavailability_updated'] = 'Unavailability updated successfully.';
 $lang['appointments'] = 'Appointments';

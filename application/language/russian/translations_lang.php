@@ -239,6 +239,7 @@ $lang['end_date_time'] = 'Окончание дата/время';
 $lang['licensed_under'] = 'Лицензировано под';
 $lang['unexpected_issues_occurred'] = 'Произошла неожиданная ошибка.';
 $lang['service_communication_error'] = 'Произошла ошибка связи с сервером, пожалуйста повторите снова.';
+$lang['session_token_expired'] = 'Срок действия защитного токена этой страницы истёк. Обновите страницу, чтобы продолжить работу.';
 $lang['no_privileges_edit_appointments'] = 'Вы не имеете необходимых привилегий для редактирования назначения.';
 $lang['unavailability_updated'] = 'Недоступный временной период успешно обновлён';
 $lang['appointments'] = 'Назначения';

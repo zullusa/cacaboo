@@ -1,0 +1,10 @@
+# syntax=docker/dockerfile:1
+# Swagger UI with the OpenAPI specification baked in.
+# Build from the repository root:
+#   docker build -f docker/swagger/Dockerfile.prod -t cacaboo_swagger:<tag> .
+
+ARG BASE_IMAGE=swaggerapi/swagger-ui:v5.10.5
+
+FROM ${BASE_IMAGE}
+
+COPY openapi.yml /usr/share/nginx/html/openapi.yml

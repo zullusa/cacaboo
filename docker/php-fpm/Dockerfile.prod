@@ -1,0 +1,80 @@
+# syntax=docker/dockerfile:1
+# Production image: the application code, Composer dependencies and compiled
+# assets are baked into the image, so the deployment server never needs the
+# repository (see deploy.sh — it ships images, not sources).
+#
+# Build from the repository root:
+#   docker build -f docker/php-fpm/Dockerfile.prod -t cacaboo_php-fpm:<tag> .
+
+ARG PHP_IMAGE=php:8.5-fpm
+
+# ── Compiled front-end assets (gulp: vendor + scripts + styles) ───────
+FROM ${PHP_IMAGE} AS assets
+
+RUN curl -sLS https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends nodejs \
+    && npm install -g npm \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+
+COPY package.json package-lock.json gulpfile.js babel.config.json ./
+
+RUN npm ci --no-audit --no-fund
+
+COPY assets ./assets
+
+RUN npx gulp compile
+
+# ── Runtime ───────────────────────────────────────────────────────────
+FROM ${PHP_IMAGE} AS runtime
+
+WORKDIR /var/www/html
+
+# Same extension set as the development image, minus XDebug.
+RUN curl -sSL https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions -o - | sh -s \
+        curl gd intl ldap mbstring mysqli odbc pdo pdo_mysql soap sockets xml zip exif sqlite3 gettext bcmath csv event inotify redis \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends unzip ssmtp mailutils \
+    && echo "hostname=localhost.localdomain" > /etc/ssmtp/ssmtp.conf \
+    && echo "root=root@example.org" >> /etc/ssmtp/ssmtp.conf \
+    && echo "mailhub=mailpit:1025" >> /etc/ssmtp/ssmtp.conf \
+    && echo "sendmail_path=/usr/sbin/ssmtp -t" >> /usr/local/etc/php/conf.d/php-sendmail.ini \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY docker/php-fpm/php-ini-overrides.prod.ini /usr/local/etc/php/conf.d/99-overrides.ini
+
+# Composer runs here (not in a separate stage) because the dependencies declared
+# in composer.json need the PHP extensions installed above.
+RUN curl -sS https://getcomposer.org/installer | php \
+        -- --install-dir=/usr/local/bin --filename=composer
+
+COPY composer.json composer.lock ./
+
+RUN composer install \
+        --no-dev \
+        --no-scripts \
+        --no-interaction \
+        --prefer-dist \
+        --optimize-autoloader \
+        --no-progress \
+    && composer clearcache
+
+# Application code (vendor/ is excluded from the context, so the dependencies
+# installed above survive the copy) plus the compiled front-end assets.
+COPY . /var/www/html
+COPY --from=assets /build/assets/vendor /var/www/html/assets/vendor
+COPY --from=assets /build/assets/js /var/www/html/assets/js
+COPY --from=assets /build/assets/css /var/www/html/assets/css
+
+# Writable state is bind-mounted at runtime; the image only provides the
+# directory skeletons (their contents are excluded from the build context).
+RUN mkdir -p storage/logs storage/cache storage/sessions storage/uploads storage/backups \
+    && chown -R www-data:www-data storage
+
+COPY docker/php-fpm/start-container.prod /usr/local/bin/start-container
+
+CMD ["bash", "/usr/local/bin/start-container"]

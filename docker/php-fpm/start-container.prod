@@ -1,0 +1,25 @@
+#!/bin/bash
+# Production container entry point: the code, dependencies and assets are
+# already in the image, so only the data-directory ownership and the database
+# migrations still need attention before serving requests.
+
+echo "➜ Set data directory ownership"
+chown -R www-data:www-data storage || true
+
+echo "➜ Run database migrations"
+attempt=1
+max_attempts=30
+
+until php index.php console migrate; do
+    if [ "$attempt" -ge "$max_attempts" ]; then
+        echo "  Database migrations failed after $attempt attempts, continuing anyway."
+        break
+    fi
+
+    echo "  Database not ready (attempt $attempt/$max_attempts), retrying in 2 seconds..."
+    attempt=$((attempt + 1))
+    sleep 2
+done
+
+echo "➜ Listen to incoming requests"
+exec php-fpm
