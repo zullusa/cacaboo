@@ -282,21 +282,24 @@ prune_sources() {
     if [[ $DRY_RUN -eq 1 ]]; then
         return
     fi
+    # Some leftovers (node_modules/, vendor/, assets/) are owned by the
+    # container's root user, so the move is done from a root context via docker.
     rsh "
 set -e
 cd '$REMOTE_DIR'
 [ -f .deploy_tag_current ] || { echo 'no image-based deployment recorded — refusing to remove sources'; exit 1; }
 bak=.pre-image-deploy.\$(date -u +%Y%m%dT%H%M%SZ)
-mkdir -p \"\$bak\"
-if [ -d .git ]; then mv .git \"\$bak/\"; fi
-# Move everything that is not runtime state: keep data directories, dotfiles
-# (.env, deploy bookkeeping) and the compose files, move the checkout away.
-for entry in *; do
+docker run --rm -v '$REMOTE_DIR':/host alpine:3.20 sh -c '
+set -e
+cd /host
+mkdir -p \"\$1\"
+for entry in \$(ls -A); do
     case \"\$entry\" in
-        docker|storage|docker-compose.yml|docker-compose.prod.yml|docker-compose.prod.yml.prev) continue ;;
+        docker|storage|docker-compose.yml|docker-compose.prod.yml|docker-compose.prod.yml.prev|.env|.env.*|.deploy_tag_*|.pre-image-deploy*) continue ;;
     esac
-    mv \"\$entry\" \"\$bak/\"
+    mv \"\$entry\" \"\$1/\"
 done
+' _ \"\$bak\"
 echo 'sources moved to $REMOTE_DIR/'\"\$bak\"' — delete it once the deployment is confirmed stable'
 "
 }
